@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AxonCore | Luis Fernando Silva</title>
+  <meta name="description" content="AxonCore — portfólio interativo de Luis Fernando Silva com foco em Power Platform, automação de processos e projetos em estudo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #191429;
+      --bg-2: #2b2147;
+      --accent: #c4a2ff;
+      --accent-2: #8b5cf6;
+      --text: #f5f3ff;
+      --muted: rgba(245, 243, 255, 0.72);
+      --glass: rgba(25, 20, 41, 0.72);
+      --border: rgba(196, 162, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg-2), var(--bg) 70%);
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    #scene {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      display: block;
+    }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 24px;
+      pointer-events: none;
+    }
+    header > * { pointer-events: auto; }
+
+    .brand {
+      font-family: "Archivo", sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand span { color: var(--accent); }
+
+    nav {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 6px;
+      border-radius: 999px;
+    }
+    nav button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font: 500 0.85rem "Inter", sans-serif;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    nav button:hover,
+    nav button[aria-pressed="true"] {
+      color: var(--bg);
+      background: var(--accent);
+    }
+
+    .bg-word {
+      position: fixed; inset: 0; z-index: 0;
+      display: grid; place-items: center;
+      font-family: "Archivo", sans-serif;
+      font-weight: 900;
+      font-size: clamp(4.5rem, 16vw, 15rem);
+      letter-spacing: -0.04em;
+      color: rgba(196, 162, 255, 0.07);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .panel {
+      position: fixed; right: 24px; bottom: 24px; z-index: 10;
+      width: min(420px, calc(100vw - 48px));
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .panel.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 10px;
+    }
+    .panel-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 0; color: var(--text);
+      width: 30px; height: 30px; border-radius: 50%;
+      cursor: pointer; font-size: 1rem;
+    }
+    .panel h2 {
+      font-family: "Archivo", sans-serif;
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+    .panel p, .panel li {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .panel ul {
+      margin: 10px 0 0 18px;
+      display: grid; gap: 6px;
+    }
+    .links {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .links a {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--bg);
+      background: var(--accent);
+    }
+    .links a.alt {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .hint {
+      position: fixed; left: 24px; bottom: 24px; z-index: 5;
+      font-size: 0.82rem; color: var(--muted);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .hint { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="bg-word" aria-hidden="true">AXONCORE</div>
+  <canvas id="scene" aria-label="Containers 3D interativos do portfólio AxonCore"></canvas>
+
+  <header>
+    <a class="brand" href="#sobre" id="logoLink">Axon<span>Core</span></a>
+    <nav aria-label="Seções do portfólio">
+      <button type="button" data-id="sobre">Sobre</button>
+      <button type="button" data-id="projetos">Projetos</button>
+      <button type="button" data-id="tecnologias">Tecnologias</button>
+      <button type="button" data-id="contato">Contato</button>
+    </nav>
+  </header>
+
+  <div class="hint">Clique em um container 3D ou no menu acima</div>
+
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="panel-head">
+      <span class="panel-tag" id="pTag"></span>
+      <button type="button" class="close-btn" id="closeBtn" aria-label="Fechar">×</button>
+    </div>
+    <h2 id="pTitle"></h2>
+    <p id="pBody"></p>
+    <ul id="pList"></ul>
+    <div class="links" id="pLinks"></div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    const DATA = {
+      sobre: {
+        tag: "Container 01 • Perfil",
+        title: "Luis Fernando Silva",
+        body: "Tecnólogo em Big Data e Inteligência Analítica em transição para desenvolvimento low-code e automação de processos, priorizando transparência sobre minha fase atual de estudos.",
+        list: [
+          "Base em levantamento de requisitos, análise de necessidades e resolução operacional.",
+          "Estudos práticos em Microsoft Power Platform (Formação Disruptivos).",
+          "Foco em oportunidades júnior em automação e desenvolvimento low-code."
+        ],
+        links: []
+      },
+      projetos: {
+        tag: "Container 02 • Em estudo",
+        title: "Projetos & Protótipos",
+        body: "Aplicações e estudos práticos desenvolvidos para consolidar fundamentos de dados, interfaces e persistência.",
+        list: [
+          "App de Orçamento Inteligente (Power Apps + SharePoint: Lista_Orcamentos, UpdateContext, Patch e SubmitForm).",
+          "Projeto Integrador: mapeamento de stakeholders, processos e embalagens refiláveis (Florenza).",
+          "Fluxos de estudo em automação e integração com IA."
+        ],
+        links: []
+      },
+      tecnologias: {
+        tag: "Container 03 • Stack",
+        title: "Tecnologias em Estudo",
+        body: "Ferramentas que estou praticando ativamente no dia a dia com foco em automação e dados.",
+        list: [
+          "Microsoft Power Apps, Power Automate e SharePoint",
+          "Microsoft Dataverse e fundamentos de Azure AI (AI-901)",
+          "Automação de processos (n8n / Make) e análise de dados"
+        ],
+        links: []
+      },
+      contato: {
+        tag: "Container 04 • Conexão",
+        title: "Vamos conversar",
+        body: "São José dos Campos — SP. Aberto a conexões, aprendizado em equipe e oportunidades iniciais na área.",
+        list: [],
+        links: [
+          { label: "GitHub", href: "https://github.com", alt: false },
+          { label: "LinkedIn", href: "https://www.linkedin.com", alt: true }
+        ]
+      }
+    };
+
+    const canvas = document.getElementById("scene");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 3.2, 10.5);
+    camera.lookAt(0, 0.4, 0);
+
+    // Iluminação
+    scene.add(new THREE.AmbientLight(0xdcc9ff, 0.9));
+    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    key.position.set(6, 10, 7);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x8b5cf6, 1.1);
+    rim.position.set(-7, 4, -5);
+    scene.add(rim);
+
+    // Piso sutil
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x140f24, roughness: 0.9, metalness: 0.1 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.2;
+    scene.add(floor);
+
+    // Criação dos containers 3D
+    const specs = [
+      { id: "sobre",       color: 0x7c3aed, pos: [-2.4, -0.35, 0.4], rot: 0.12 },
+      { id: "projetos",    color: 0x9333ea, pos: [ 2.4, -0.35, 0.2], rot: -0.14 },
+      { id: "tecnologias", color: 0x6d28d9, pos: [-1.1,  1.25, -0.2], rot: -0.05 },
+      { id: "contato",     color: 0xc084fc, pos: [ 1.6,  1.25, -0.3], rot: 0.08 }
+    ];
+
+    const boxes = [];
+    const geo = new THREE.BoxGeometry(2.6, 1.45, 1.45);
+    const edgeGeo = new THREE.EdgesGeometry(geo);
+
+    for (const s of specs) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: s.color,
+        roughness: 0.42,
+        metalness: 0.25
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(...s.pos);
+      mesh.rotation.y = s.rot;
+      mesh.userData = { id: s.id, baseY: s.pos[1], baseZ: s.pos[2] };
+
+      const wire = new THREE.LineSegments(
+        edgeGeo,
+        new THREE.LineBasicMaterial({ color: 0xf5f3ff, transparent: true, opacity: 0.22 })
+      );
+      mesh.add(wire);
+
+      scene.add(mesh);
+      boxes.push(mesh);
+    }
+
+    // UI
+    const panel = document.getElementById("panel");
+    const pTag = document.getElementById("pTag");
+    const pTitle = document.getElementById("pTitle");
+    const pBody = document.getElementById("pBody");
+    const pList = document.getElementById("pList");
+    const pLinks = document.getElementById("pLinks");
+    const navButtons = [...document.querySelectorAll("nav button")];
+
+    let activeId = null;
+
+    function selectContainer(id) {
+      const item = DATA[id];
+      if (!item) return;
+      activeId = id;
+
+      pTag.textContent = item.tag;
+      pTitle.textContent = item.title;
+      pBody.textContent = item.body;
+      pList.innerHTML = item.list.map(t => `<li>${t}</li>`).join("");
+      pLinks.innerHTML = item.links
+        .map(l => `<a class="${l.alt ? "alt" : ""}" href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`)
+        .join("");
+      panel.classList.add("open");
+
+      navButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    }
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      activeId = null;
+      panel.classList.remove("open");
+      navButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    });
+    document.getElementById("logoLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      selectContainer("sobre");
+    });
+    navButtons.forEach(b => b.addEventListener("click", () => selectContainer(b.dataset.id)));
+
+    // Raycaster para clique nos containers 3D
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX
